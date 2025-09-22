@@ -124,6 +124,8 @@
 
               export XDG_CACHE_HOME=$TMPDIR
 
+              export PYTHONPATH=${ext-module}:$PYTHONPATH
+
               ${py2} rpython/bin/rpython \
                 --batch \
                 --make-jobs="$NIX_BUILD_CORES" \
@@ -150,6 +152,7 @@
           py2 = "${cpython2}/bin/python";
         };
         mkPyPy = import ./make-pypy.nix;
+        mkPyPy_ = import ./make-pypy-pydrofoil.nix;
         pypy2Minimal = mkPyPy {
           inherit pkgs;
           rpyMaker = mkRPythonBootstrap;
@@ -174,6 +177,17 @@
           src = pypySrc;
         };
         pypy3 = mkPyPy rec {
+          inherit pkgs;
+          rpyMaker = mkRPythonDerivation;
+          pyVersion = "3.11";
+          version = "7.3.20";
+          binName = "pypy3.11-c";
+          src = pkgs.fetchurl {
+            url = "https://downloads.python.org/pypy/pypy3.11-v${version}-src.tar.bz2";
+            hash = "sha256-d4bdp2AAPi6nQJwQN+UCAMV47EJ84CRaxM11hxCyBvs=";
+          };
+        };
+        pypy3_ = mkPyPy_ rec {
           inherit pkgs;
           rpyMaker = mkRPythonDerivation;
           pyVersion = "3.11";
@@ -616,7 +630,7 @@
         lib = { inherit mkRPythonDerivation; };
         packages = rec {
           inherit r1brc biia bf dcpu16py divspl hippyvm icbink pixie plang
-            pycket pydgin pypy2 pypy3 pyrolog rsqueak topaz;
+            pycket pydgin pypy2 pypy3 pypy3_ pyrolog rsqueak topaz;
           inherit pydrofoil-arm pydrofoil-cheriot pydrofoil-riscv;
           inherit pysom-ast pysom-bc;
           # Export bootstrap PyPy. It is just as fast as standard PyPy, but
